@@ -5,7 +5,7 @@
 #include "c/layers/weather_status_layer.h"
 #include "c/layers/loading_layer.h"
 #include "c/layers/calendar_layer.h"
-#include "c/layers/calendar_status_layer.h"
+#include "c/layers/status_layer.h"
 #include "c/windows/main_window.h"
 #include "memory_log.h"
 
@@ -47,7 +47,7 @@ static void inbox_received_callback(DictionaryIterator *iterator, void *context)
         persist_set_forecast_start((time_t)forecast_start_tuple->value->int32);
         const int num_entries = ((int)num_entries_tuple->value->int32);
         persist_set_num_entries(num_entries);
-#ifdef FCW2_ENABLE_MEMORY_LOGGING
+#ifdef FROUND_ENABLE_MEMORY_LOGGING
         APP_LOG(APP_LOG_LEVEL_DEBUG, "MEM|forecast_payload|entries=%d|free=%lu|used=%lu",
                 num_entries,
                 (unsigned long)heap_bytes_free(),
@@ -72,7 +72,7 @@ static void inbox_received_callback(DictionaryIterator *iterator, void *context)
         forecast_layer_refresh();
         weather_status_layer_refresh();
         calendar_layer_refresh();
-        calendar_status_layer_refresh();
+        status_layer_refresh();
     }
     else if (clay_celsius_tuple && clay_time_lead_zero_tuple && clay_axis_12h_tuple && clay_start_mon_tuple && clay_prev_week_tuple
         && clay_color_today_tuple && clay_time_font_tuple && clay_vibe_tuple && clay_show_qt_tuple && clay_show_bt_tuple

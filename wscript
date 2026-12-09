@@ -23,6 +23,8 @@ def configure(ctx):
     Universal configuration: add your change prior to calling ctx.load('pebble_sdk').
     """
     ctx.load('pebble_sdk')
+    # Name the .pbw after the watchface rather than the checkout folder.
+    ctx.env.BUNDLE_NAME = 'forecasround.pbw'
 
 
 def build(ctx):
@@ -32,6 +34,7 @@ def build(ctx):
         package = json.load(package_file)
 
     enable_memory_logging = os.environ.get('ENABLE_MEMORY_LOGGING', '').strip().lower() in ('1', 'true', 'yes', 'on')
+    show_screen_edge = os.environ.get('SHOW_SCREEN_EDGE', '').strip().lower() in ('1', 'true', 'yes', 'on')
     fixture_name = os.environ.get('FIXTURE', '').strip()
     fixture_now = None
     fixture_clock_24h = None
@@ -100,22 +103,24 @@ def build(ctx):
         # Pebble's single APP region is expected: https://sourceware.org/binutils/docs/ld/Options.html#index-_002d_002dwarn_002drwx_002dsegments
         ctx.env.LINKFLAGS += ['-Wl,--no-warn-rwx-segments']
         if enable_memory_logging:
-            ctx.env.CFLAGS += ['-DFCW2_ENABLE_MEMORY_LOGGING=1']
+            ctx.env.CFLAGS += ['-DFROUND_ENABLE_MEMORY_LOGGING=1']
+        if show_screen_edge:
+            ctx.env.CFLAGS += ['-DFROUND_SHOW_SCREEN_EDGE=1']
         if fixture_now:
             ctx.env.CFLAGS += [
-                '-DFCW2_FIXTURE_NOW_YEAR={}'.format(fixture_now['year']),
-                '-DFCW2_FIXTURE_NOW_MONTH={}'.format(fixture_now['month']),
-                '-DFCW2_FIXTURE_NOW_DAY={}'.format(fixture_now['day']),
-                '-DFCW2_FIXTURE_NOW_HOUR={}'.format(fixture_now['hour']),
-                '-DFCW2_FIXTURE_NOW_MINUTE={}'.format(fixture_now['minute']),
-                '-DFCW2_FIXTURE_NOW_SECOND={}'.format(fixture_now['second']),
+                '-DFROUND_FIXTURE_NOW_YEAR={}'.format(fixture_now['year']),
+                '-DFROUND_FIXTURE_NOW_MONTH={}'.format(fixture_now['month']),
+                '-DFROUND_FIXTURE_NOW_DAY={}'.format(fixture_now['day']),
+                '-DFROUND_FIXTURE_NOW_HOUR={}'.format(fixture_now['hour']),
+                '-DFROUND_FIXTURE_NOW_MINUTE={}'.format(fixture_now['minute']),
+                '-DFROUND_FIXTURE_NOW_SECOND={}'.format(fixture_now['second']),
             ]
         if fixture_clock_24h is not None:
-            ctx.env.CFLAGS += ['-DFCW2_FIXTURE_CLOCK_24H={}'.format(fixture_clock_24h)]
+            ctx.env.CFLAGS += ['-DFROUND_FIXTURE_CLOCK_24H={}'.format(fixture_clock_24h)]
         if fixture_battery is not None:
             ctx.env.CFLAGS += [
-                '-DFCW2_FIXTURE_BATTERY_PERCENT={}'.format(fixture_battery['percent']),
-                '-DFCW2_FIXTURE_BATTERY_CHARGING={}'.format(fixture_battery['charging']),
+                '-DFROUND_FIXTURE_BATTERY_PERCENT={}'.format(fixture_battery['percent']),
+                '-DFROUND_FIXTURE_BATTERY_CHARGING={}'.format(fixture_battery['charging']),
             ]
         ctx.set_group(ctx.env.PLATFORM_NAME)
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)

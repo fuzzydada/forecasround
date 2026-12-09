@@ -1,0 +1,1 @@
+`Roboto-Bold.ttf` is Roboto 2.137 by Google, licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). Copied from the Pebble SDK's bundled Moddable examples; only digits and `:` are compiled into the watchface.

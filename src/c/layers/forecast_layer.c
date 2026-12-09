@@ -12,28 +12,22 @@
 #define TEMP_LABEL_H 20
 #define TEMP_LABEL_MEASURE_BOX_W 200
 #define TEMP_LABEL_MEASURE_BOX_H 40
-#define BOTTOM_AXIS_FONT_OFFSET 4 // Adjustment for whitespace at top of font
 #define BOTTOM_AXIS_H 10          // Height of the bottom axis (hour labels)
 #define MARGIN_TEMP_H 7           // Height of margins for the temperature plot
-// emery: reserve extra bottom space for larger hour labels and tick marks.
-#ifdef PBL_PLATFORM_EMERY
+// Reserve extra bottom space for larger hour labels and tick marks.
 #define HOUR_LABEL_MIN_SPACING 24 // Minimum horizontal spacing for hour labels
 #define FORECAST_BOTTOM_PAD 10
-#define EMERY_AXIS_LABEL_TOP 6
-#define EMERY_AXIS_LABEL_H 14
-#else
-#define HOUR_LABEL_MIN_SPACING 20 // Minimum horizontal spacing for hour labels
-#define FORECAST_BOTTOM_PAD 0
-#endif
-#define NIGHT_HATCH_SPACING PBL_IF_COLOR_ELSE(6, 7)
+#define AXIS_LABEL_TOP 6
+#define AXIS_LABEL_H 14
+#define NIGHT_HATCH_SPACING 6
 #define NIGHT_HATCH_COLOR GColorDarkGray
-#define PRECIP_FILL_COLOR PBL_IF_COLOR_ELSE(GColorCobaltBlue, GColorLightGray)
-#define PRECIP_AMOUNT_FILL_COLOR PBL_IF_COLOR_ELSE(GColorIslamicGreen, GColorBlack)
-#define PRECIP_AMOUNT_STROKE_COLOR PBL_IF_COLOR_ELSE(GColorMintGreen, GColorWhite)
-#define NIGHT_PRECIP_FILL_COLOR PBL_IF_COLOR_ELSE(GColorDukeBlue, GColorLightGray)
-#define NIGHT_HATCH_COLOR_PRECIP PBL_IF_COLOR_ELSE(GColorBlue, GColorWhite)
-#define NIGHT_BOUNDARY_COLOR PBL_IF_COLOR_ELSE(GColorDarkGray, GColorLightGray)
-#define NIGHT_BOUNDARY_COLOR_PRECIP PBL_IF_COLOR_ELSE(GColorVividCerulean, GColorWhite)
+#define PRECIP_FILL_COLOR GColorCobaltBlue
+#define PRECIP_AMOUNT_FILL_COLOR GColorIslamicGreen
+#define PRECIP_AMOUNT_STROKE_COLOR GColorMintGreen
+#define NIGHT_PRECIP_FILL_COLOR GColorDukeBlue
+#define NIGHT_HATCH_COLOR_PRECIP GColorBlue
+#define NIGHT_BOUNDARY_COLOR GColorDarkGray
+#define NIGHT_BOUNDARY_COLOR_PRECIP GColorVividCerulean
 #define FORECAST_STEP_SECONDS (60 * 60)
 #define DAY_SECONDS (24 * 60 * 60)
 #define MAX_FORECAST_ENTRIES 24
@@ -87,11 +81,11 @@ static RenderSpec make_render_spec()
     RenderSpec spec = {
         .draw_night_overlay = g_config->day_night_shading,
         .draw_precip_amount_bars = g_config->precip_amount_bars,
-        .axis_color = PBL_IF_COLOR_ELSE(GColorOrange, GColorWhite)};
+        .axis_color = GColorOrange};
 
     if (spec.draw_night_overlay)
     {
-        spec.axis_color = PBL_IF_COLOR_ELSE(GColorRed, GColorWhite);
+        spec.axis_color = GColorRed;
     }
 
     return spec;
@@ -269,8 +263,7 @@ static void draw_night_regions(GContext *ctx, GRect graph_plot_rect, time_t grap
     const int16_t graph_right = graph_plot_rect.origin.x + graph_plot_rect.size.w;
 
     const int16_t hatch_spacing = NIGHT_HATCH_SPACING;
-    const bool is_color = PBL_IF_COLOR_ELSE(true, false);
-    graphics_context_set_stroke_color(ctx, is_color ? NIGHT_HATCH_COLOR : GColorWhite);
+    graphics_context_set_stroke_color(ctx, NIGHT_HATCH_COLOR);
 
     for (int i = 0; i < night_segments->count; ++i)
     {
@@ -352,7 +345,6 @@ static void draw_night_hatch_over_precip(GContext *ctx, GRect graph_plot_rect, t
     const int16_t y_bottom_exclusive = graph_plot_rect.origin.y + graph_plot_rect.size.h;
     const int16_t y_bottom_inclusive = y_bottom_exclusive - 1;
     const int16_t hatch_spacing = NIGHT_HATCH_SPACING;
-    const bool is_color = PBL_IF_COLOR_ELSE(true, false);
 
     for (int i = 0; i < night_segments->count; ++i)
     {
@@ -383,7 +375,7 @@ static void draw_night_hatch_over_precip(GContext *ctx, GRect graph_plot_rect, t
             }
         }
 
-        graphics_context_set_stroke_color(ctx, is_color ? NIGHT_HATCH_COLOR_PRECIP : GColorWhite);
+        graphics_context_set_stroke_color(ctx, NIGHT_HATCH_COLOR_PRECIP);
         for (int16_t x = x0; x < x1; ++x)
         {
             const int16_t precip_y = clamped_precip_top_y_for_x(graph_plot_rect, points_precip, num_entries, x);
@@ -391,12 +383,6 @@ static void draw_night_hatch_over_precip(GContext *ctx, GRect graph_plot_rect, t
             for (int16_t y = hatch_y; y < y_bottom_exclusive; y += hatch_spacing)
             {
                 graphics_draw_pixel(ctx, GPoint(x, y));
-                if (!is_color && y + 1 < y_bottom_exclusive)
-                {
-                    // B&W gray is dithered, so a 1px diagonal can disappear.
-                    // Add pixel below to ensure at least one is visible.
-                    graphics_draw_pixel(ctx, GPoint(x, y + 1));
-                }
             }
         }
     }
@@ -553,8 +539,7 @@ static void forecast_update_proc(Layer *layer, GContext *ctx)
         }
         s_points_temp[i] = GPoint(entry_x, h - temp_h - MARGIN_TEMP_H - BOTTOM_AXIS_H);
 
-        // emery: draw emphasized major/minor bottom-axis ticks for improved readability.
-#ifdef PBL_PLATFORM_EMERY
+        // Draw emphasized major/minor bottom-axis ticks for improved readability.
         const bool is_label_tick = (i % entries_per_label) == 0;
         const GColor tick_color = is_label_tick ? GColorLightGray : GColorDarkGray;
         graphics_context_set_stroke_width(ctx, 1);
@@ -562,46 +547,16 @@ static void forecast_update_proc(Layer *layer, GContext *ctx)
         graphics_draw_line(ctx,
                            GPoint(entry_x, h - BOTTOM_AXIS_H - 0),
                            GPoint(entry_x, h - BOTTOM_AXIS_H + (is_label_tick ? 6 : 4)));
-#endif
     }
 
-// non-emery: draw labels with classic font-offset positioning and midpoint ticks.
-#ifndef PBL_PLATFORM_EMERY
     for (int label_i = 0; label_i < num_entries; label_i += entries_per_label)
     {
         const int label_x = graph_bounds.origin.x + label_i * graph_w / span;
         char buf[4];
 
         snprintf(buf, sizeof(buf), "%d", config_axis_hour(forecast_start_local->tm_hour + label_i));
-        const int label_y = h - BOTTOM_AXIS_H - BOTTOM_AXIS_FONT_OFFSET;
-        const int label_h = BOTTOM_AXIS_H;
-        graphics_draw_text(ctx, buf,
-                           fonts_get_system_font(FONT_KEY_GOTHIC_14),
-                           GRect(label_x - 20, label_y, 40, label_h),
-                           GTextOverflowModeWordWrap,
-                           GTextAlignmentCenter,
-                           NULL);
-
-        const int next_label_i = label_i + entries_per_label;
-        const int midpoint_i = label_i + entries_per_label / 2;
-        if (midpoint_i > label_i && midpoint_i < next_label_i && midpoint_i < num_entries)
-        {
-            const int tick_x = graph_bounds.origin.x + midpoint_i * graph_w / span;
-            graphics_draw_line(ctx,
-                               GPoint(tick_x, h - BOTTOM_AXIS_H - 0),
-                               GPoint(tick_x, h - BOTTOM_AXIS_H + 4));
-        }
-    }
-// emery: draw labels lower in the reserved pad and skip midpoint tick loop.
-#else
-    for (int label_i = 0; label_i < num_entries; label_i += entries_per_label)
-    {
-        const int label_x = graph_bounds.origin.x + label_i * graph_w / span;
-        char buf[4];
-
-        snprintf(buf, sizeof(buf), "%d", config_axis_hour(forecast_start_local->tm_hour + label_i));
-        const int label_y = h - BOTTOM_AXIS_H + EMERY_AXIS_LABEL_TOP;
-        const int label_h = EMERY_AXIS_LABEL_H;
+        const int label_y = h - BOTTOM_AXIS_H + AXIS_LABEL_TOP;
+        const int label_h = AXIS_LABEL_H;
         graphics_draw_text(ctx, buf,
                            fonts_get_system_font(FONT_KEY_GOTHIC_14),
                            GRect(label_x - 20, label_y, 40, label_h),
@@ -609,7 +564,6 @@ static void forecast_update_proc(Layer *layer, GContext *ctx)
                            GTextAlignmentCenter,
                            NULL);
     }
-#endif
 
     // Complete the area under the precipitation
     s_points_precip[num_entries] = GPoint(graph_bounds.origin.x + w, h - BOTTOM_AXIS_H);
@@ -648,12 +602,7 @@ static void forecast_update_proc(Layer *layer, GContext *ctx)
         graphics_context_set_stroke_color(ctx, PRECIP_AMOUNT_STROKE_COLOR);
         graphics_context_set_stroke_width(ctx, 1);
         const int bar_slot_w = graph_w / num_entries;
-        // emery: use the slimmer bars only on the wider display; smaller screens need the extra pixel.
-#ifdef PBL_PLATFORM_EMERY
         const int bar_w = bar_slot_w > 3 ? bar_slot_w - 3 : 1;
-#else
-        const int bar_w = bar_slot_w > 2 ? bar_slot_w - 2 : 1;
-#endif
         for (int i = 0; i < num_entries; ++i)
         {
             const int bar_h = (precip_amounts[i] * amount_plot_h) / 10;
@@ -684,7 +633,7 @@ static void forecast_update_proc(Layer *layer, GContext *ctx)
     s_path_temp.num_points = num_entries;
     s_path_temp.points = s_points_temp;
     MEMORY_HEAP_PROBE_SAMPLE("before_temp_path_draw", &redraw_probe);
-    graphics_context_set_stroke_color(ctx, PBL_IF_COLOR_ELSE(GColorRed, GColorWhite));
+    graphics_context_set_stroke_color(ctx, GColorRed);
     graphics_context_set_stroke_width(ctx, 3); // Only odd stroke width values supported
     gpath_draw_outline_open(ctx, &s_path_temp);
     MEMORY_HEAP_PROBE_SAMPLE("after_temp_path_draw", &redraw_probe);
@@ -701,14 +650,9 @@ static void forecast_update_proc(Layer *layer, GContext *ctx)
     graphics_context_set_text_color(ctx, GColorWhite);
     GSize hi_size = temp_label_string_size(s_buffer_hi);
     GSize lo_size = temp_label_string_size(s_buffer_lo);
-    // emery: anchor hi/lo labels to the top/bottom of the axis strip to avoid clipping.
-#ifdef PBL_PLATFORM_EMERY
+    // Anchor hi/lo labels to the top/bottom of the axis strip to avoid clipping.
     const int hi_y = 0;
     const int lo_y = axis_y - lo_size.h - 2;
-#else
-    const int hi_y = -3;
-    const int lo_y = 22;
-#endif
     graphics_draw_text(ctx, s_buffer_hi,
                        fonts_get_system_font(FONT_KEY_GOTHIC_18),
                        GRect(0, hi_y, s_label_strip_w, hi_size.h),
@@ -783,7 +727,7 @@ void forecast_layer_refresh()
 {
     text_labels_refresh();
     layer_mark_dirty(s_forecast_layer);
-#ifdef FCW2_ENABLE_MEMORY_LOGGING
+#ifdef FROUND_ENABLE_MEMORY_LOGGING
     APP_LOG(APP_LOG_LEVEL_DEBUG, "MEM|forecast_refresh|entries=%d|free=%lu|used=%lu",
             persist_get_num_entries(),
             (unsigned long)heap_bytes_free(),

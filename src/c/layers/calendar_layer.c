@@ -4,62 +4,45 @@
 #include "c/services/watch_services.h"
 #include <time.h>
 
-#define NUM_WEEKS 3
+#define NUM_WEEKS 2
 #define DAYS_PER_WEEK 7
-#define FONT_OFFSET 5
-#define EMERY_CALENDAR_TEXT_SHIFT_Y 5
-#define EMERY_CALENDAR_TEXT_SHIFT_X 1
+#define WEEK_ROW_H 22
+#define CALENDAR_TEXT_SHIFT_Y 5
+#define CALENDAR_TEXT_SHIFT_X 1
+// Month label sits under the week rows; raise its text box to trim the font's top padding.
+#define MONTH_TEXT_RAISE 3
 
-// emery: render calendar dates with larger fonts
-#ifdef PBL_PLATFORM_EMERY
 #define CALENDAR_FONT_KEY FONT_KEY_GOTHIC_24
 #define CALENDAR_FONT_KEY_BOLD FONT_KEY_GOTHIC_24_BOLD
-#else
-#define CALENDAR_FONT_KEY FONT_KEY_GOTHIC_18
-#define CALENDAR_FONT_KEY_BOLD FONT_KEY_GOTHIC_18_BOLD
-#endif
+#define MONTH_FONT_KEY FONT_KEY_GOTHIC_24
 
 static Layer *s_calendar_layer;
 
 static GRect calendar_cell_rect(GRect bounds, int i) {
     const int box_w = bounds.size.w / DAYS_PER_WEEK;
-    const int box_h = bounds.size.h / NUM_WEEKS;
     return GRect((i % DAYS_PER_WEEK) * bounds.size.w / DAYS_PER_WEEK,
-                 (i / DAYS_PER_WEEK) * bounds.size.h / NUM_WEEKS,
-                 box_w, box_h);
+                 (i / DAYS_PER_WEEK) * WEEK_ROW_H,
+                 box_w, WEEK_ROW_H);
 }
 
-#ifdef PBL_PLATFORM_EMERY
-// Apply a tiny Emery-only horizontal tweak for two-digit dates that start with "1"
+// Apply a tiny horizontal tweak for two-digit dates that start with "1"
 // to ensure they stay visually centered within calendar boxes.
-static int emery_calendar_text_shift_x(const char *text) {
+static int calendar_text_shift_x(const char *text) {
     if (text[1] != '\0' && text[0] == '1') {
-        return EMERY_CALENDAR_TEXT_SHIFT_X;
+        return CALENDAR_TEXT_SHIFT_X;
     }
 
     return 0;
 }
-#endif
 
-#ifdef PBL_PLATFORM_EMERY
 static GRect calendar_text_rect(GRect cell_rect, const char *text, GFont font) {
-    // emery: measure real glyph bounds and vertically center text in each date cell.
+    // Measure real glyph bounds and vertically center text in each date cell.
     const GRect measure_box = GRect(0, 0, cell_rect.size.w, cell_rect.size.h);
     const GSize text_size = graphics_text_layout_get_content_size(
         text, font, measure_box, GTextOverflowModeFill, GTextAlignmentCenter);
-    const int text_top = cell_rect.origin.y + (cell_rect.size.h - text_size.h) / 2 - EMERY_CALENDAR_TEXT_SHIFT_Y;
-    return GRect(cell_rect.origin.x - emery_calendar_text_shift_x(text), text_top, cell_rect.size.w, text_size.h);
+    const int text_top = cell_rect.origin.y + (cell_rect.size.h - text_size.h) / 2 - CALENDAR_TEXT_SHIFT_Y;
+    return GRect(cell_rect.origin.x - calendar_text_shift_x(text), text_top, cell_rect.size.w, text_size.h);
 }
-#else
-static GRect calendar_text_rect(GRect cell_rect, const char *text, GFont font) {
-    (void)text;
-    (void)font;
-    return GRect(cell_rect.origin.x,
-                 cell_rect.origin.y - FONT_OFFSET,
-                 cell_rect.size.w,
-                 cell_rect.size.h + FONT_OFFSET);
-}
-#endif
 
 /* Copy struct tm out of localtime's static buffer — see localtime(3). */
 static struct tm relative_tm(int days_from_today)
@@ -119,7 +102,6 @@ static bool is_us_federal_holiday(struct tm *t)
     return false;
 }
 
-#ifdef PBL_COLOR
 static GColor date_color(struct tm *t) {
     // Get color for a date, considering weekends and holidays
     if (is_us_federal_holiday(t))
@@ -130,32 +112,34 @@ static GColor date_color(struct tm *t) {
         return g_config->color_saturday;
     return GColorWhite;
 }
-#endif
 
 static GColor today_color() {
     // Either follow the date color or override to configured value
-#ifdef PBL_COLOR
     struct tm t = relative_tm(0);
     return gcolor_equal(g_config->color_today, GColorBlack) ? date_color(&t) : g_config->color_today;
-#else
-    return GColorWhite;
-#endif
+}
+
+static void draw_month(GContext *ctx, GRect bounds) {
+    // Month and year on the narrow bottom arc, under the week rows.
+    char month_text[10];
+    struct tm now = watch_services_localtime();
+    strftime(month_text, sizeof(month_text), "%b %Y", &now);
+
+    const int text_y = NUM_WEEKS * WEEK_ROW_H - MONTH_TEXT_RAISE;
+    graphics_context_set_text_color(ctx, GColorWhite);
+    graphics_draw_text(ctx, month_text, fonts_get_system_font(MONTH_FONT_KEY),
+                       GRect(0, text_y, bounds.size.w, bounds.size.h - text_y),
+                       GTextOverflowModeFill, GTextAlignmentCenter, NULL);
 }
 
 static void calendar_update_proc(Layer *layer, GContext *ctx) {
     GRect bounds = layer_get_bounds(layer);
-    int w = bounds.size.w;
-    int h = bounds.size.h;
-    const int box_w = w / DAYS_PER_WEEK;
-    const int box_h = h / NUM_WEEKS;
 
     // Calculate which box holds today's date
     const int i_today = config_n_today();
 
     graphics_context_set_fill_color(ctx, today_color());
-    graphics_fill_rect(ctx,
-        GRect((i_today % DAYS_PER_WEEK) * w / DAYS_PER_WEEK, (i_today / DAYS_PER_WEEK) * h / NUM_WEEKS,
-        box_w, box_h), 1, GCornersAll);
+    graphics_fill_rect(ctx, calendar_cell_rect(bounds, i_today), 1, GCornersAll);
 
     for (int i = 0; i < NUM_WEEKS * DAYS_PER_WEEK; ++i) {
         struct tm t = relative_tm(i - i_today);
@@ -164,7 +148,7 @@ static void calendar_update_proc(Layer *layer, GContext *ctx) {
         bool highlight_saturday = (config_highlight_saturdays() && t.tm_wday == 6);
         bool bold = (i == i_today) || highlight_holiday || highlight_sunday || highlight_saturday;
         GColor text_color = (i == i_today) ? gcolor_legible_over(today_color())
-                                           : PBL_IF_COLOR_ELSE(date_color(&t), GColorWhite);
+                                           : date_color(&t);
         char buffer[4];
         GFont font = fonts_get_system_font(bold ? CALENDAR_FONT_KEY_BOLD : CALENDAR_FONT_KEY);
         GRect cell_rect = calendar_cell_rect(bounds, i);
@@ -175,6 +159,8 @@ static void calendar_update_proc(Layer *layer, GContext *ctx) {
             font,
             calendar_text_rect(cell_rect, buffer, font), GTextOverflowModeFill, GTextAlignmentCenter, NULL);
     }
+
+    draw_month(ctx, bounds);
 }
 
 void calendar_layer_create(Layer* parent_layer, GRect frame) {

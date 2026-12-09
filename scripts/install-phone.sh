@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/lib/env.sh"
+
 ip="${IP:-}"
 profile="dev"
 install_args=()
@@ -41,17 +43,17 @@ if [[ -z "$ip" ]]; then
 fi
 
 if [[ "$profile" == "dev" ]]; then
-  mise run build -- dev
+  scripts/build.sh dev
   if ((${#install_args[@]})); then
-    pebble install build/forecaswatch2-dev.pbw --phone "$ip" "${install_args[@]}"
+    pebble install build/forecasround-dev.pbw --phone "$ip" "${install_args[@]}"
   else
-    pebble install build/forecaswatch2-dev.pbw --phone "$ip"
+    pebble install build/forecasround-dev.pbw --phone "$ip"
   fi
 else
-  mise run build -- release
+  scripts/build.sh release
   if ((${#install_args[@]})); then
-    pebble install build/forecaswatch2.pbw --phone "$ip" "${install_args[@]}"
+    pebble install build/forecasround.pbw --phone "$ip" "${install_args[@]}"
   else
-    pebble install build/forecaswatch2.pbw --phone "$ip"
+    pebble install build/forecasround.pbw --phone "$ip"
   fi
 fi

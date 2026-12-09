@@ -40,17 +40,19 @@ function assertIntInRange(pathLabel, value, min, max) {
  * @returns {number} Unix seconds.
  */
 function dateFromWatchNow(watchNow, overrides) {
-  const date = new Date(
+  const utcMs = Date.UTC(
     watchNow.year,
     watchNow.month - 1,
     watchNow.day + (overrides.dayOffset || 0),
     overrides.hour || 0,
     overrides.minute || 0,
-    overrides.second || 0,
-    0
+    overrides.second || 0
   );
+  // The watch applies today's UTC offset to every date, so convert with today's
+  // offset rather than the fixture date's own (which may differ across DST).
+  const offsetMs = new Date().getTimezoneOffset() * 60 * 1000;
 
-  return Math.floor(date.getTime() / 1000);
+  return Math.floor((utcMs + offsetMs) / 1000);
 }
 
 /**

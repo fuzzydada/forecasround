@@ -13,6 +13,10 @@
 static TextLayer *s_container_layer;
 static TextLayer *s_time_layer;
 static TextLayer *s_am_pm_layer;
+// The system Roboto stops at 49px, so the Roboto option uses a bundled 56px
+// digits-only cut, kept loaded only while that option is selected.
+static GFont s_roboto_font;
+static GRect s_content_frame;
 
 void time_layer_create(Layer* parent_layer, GRect frame) {
     s_container_layer = text_layer_create(frame);
@@ -73,37 +77,61 @@ void time_layer_tick() {
     int text_top = -MT_TIME + (bounds.size.h/2 - text_h/2);
     int text_left = bounds.size.w / 2 - content_w / 2;
 
-    // emery: nudge LECO time text upward slightly to keep optical centering.
-#ifdef PBL_PLATFORM_EMERY
+    // Nudge LECO time text upward slightly to keep optical centering.
     if (g_config->time_font == TIME_FONT_LECO) {
         text_top -= MT_TIME_LECO;
     }
-#endif
 
     // Update layer positions and visibility
     text_layer_move_frame(s_time_layer, GRect(text_left, text_top, content_w, time_size.h));
+    GRect container_frame = layer_get_frame(text_layer_get_layer(s_container_layer));
+    s_content_frame = GRect(container_frame.origin.x + text_left, container_frame.origin.y,
+                            content_w, container_frame.size.h);
     if (g_config->show_am_pm) {
         int am_pm_y = MT_TIME - MT_AM_PM;
-        // emery: nudge LECO AM/PM down slightly to align with larger time numerals.
-#ifdef PBL_PLATFORM_EMERY
+        // Nudge LECO AM/PM down slightly to align with larger time numerals.
         if (g_config->time_font == TIME_FONT_LECO) {
             am_pm_y += MT_AM_PM_LECO;
         }
-#endif
         text_layer_move_frame(s_am_pm_layer, GRect(time_size.w, am_pm_y, 30, time_size.h));
     }
     layer_set_hidden(text_layer_get_layer(s_am_pm_layer), !g_config->show_am_pm);
 }
 
+static bool uses_roboto(void) {
+    // Matches config_time_font(), which falls back to Roboto for unknown values.
+    return g_config->time_font != TIME_FONT_LECO && g_config->time_font != TIME_FONT_BITHAM;
+}
+
 void time_layer_refresh() {
-    text_layer_set_font(s_time_layer, config_time_font());
-    text_layer_set_text_color(s_time_layer, PBL_IF_COLOR_ELSE(g_config->color_time, GColorWhite));
+    if (uses_roboto()) {
+        if (!s_roboto_font) {
+            s_roboto_font = fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_ROBOTO_BOLD_56));
+        }
+        text_layer_set_font(s_time_layer, s_roboto_font);
+    } else {
+        text_layer_set_font(s_time_layer, config_time_font());
+        if (s_roboto_font) {
+            fonts_unload_custom_font(s_roboto_font);
+            s_roboto_font = NULL;
+        }
+    }
+    text_layer_set_text_color(s_time_layer, g_config->color_time);
     time_layer_tick();  // Update main time text and layer positions
+}
+
+GRect time_layer_get_content_frame() {
+    return s_content_frame;
 }
 
 void time_layer_destroy() {
     MEMORY_LOG_HEAP("time_layer_destroy:before");
+    text_layer_destroy(s_am_pm_layer);
     text_layer_destroy(s_time_layer);
     text_layer_destroy(s_container_layer);
+    if (s_roboto_font) {
+        fonts_unload_custom_font(s_roboto_font);
+        s_roboto_font = NULL;
+    }
     MEMORY_LOG_HEAP("time_layer_destroy:after");
 }

@@ -1,6 +1,6 @@
 {
-  "name": "forecaswatch2",
-  "author": "Matt Rossman",
+  "name": "forecasround",
+  "author": "fuzzydada",
   "version": "1.38.0",
   "buildProfile": "{{buildProfile}}",
   "keywords": [
@@ -16,11 +16,7 @@
     "sdkVersion": "3",
     "enableMultiJS": true,
     "targetPlatforms": [
-      "aplite",
-      "basalt",
-      "diorite",
-      "emery",
-      "flint"
+      "gabbro"
     ],
     "watchapp": {
       "watchface": true
@@ -56,12 +52,35 @@
           "name": "IMAGE_BATTERY_CHARGING",
           "file": "img/battery-charging.png",
           "memoryFormat": "1BitPalette"
+        },
+        {
+          "type": "font",
+          "name": "FONT_ROBOTO_BOLD_56",
+          "file": "fonts/Roboto-Bold.ttf",
+          "characterRegex": "[0-9:]"
         }
       ]
     },
     "capabilities": [
       "location",
-      "configurable"
+      "configurable",
+      "health"
+    ],
+    "usesPermissions": [
+      "Location",
+      {
+        "name": "Internet",
+        "parameters": {
+          "domains": [
+            "api.open-meteo.com",
+            "api.openweathermap.org",
+            "api.weather.com",
+            "www.wunderground.com",
+            "geocode.arcgis.com",
+            "us1.locationiq.com"
+          ]
+        }
+      }
     ],
     "messageKeys": [
       "TEMP_TREND_INT16",

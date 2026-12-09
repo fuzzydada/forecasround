@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/lib/env.sh"
+
 profile="dev"
 
 if [[ "${1:-}" == "release" || "${1:-}" == "dev" ]]; then
@@ -14,10 +16,10 @@ if [[ "${1:-}" == "--" ]]; then
 fi
 
 scripts/ensure-pebble-sdk.sh
-mise run prepare-package -- "$profile"
+scripts/prepare-package.sh "$profile"
 node scripts/prepare-fixture.js
 pebble build "$@"
 
 if [[ "$profile" == "dev" ]]; then
-  cp build/forecaswatch2.pbw build/forecaswatch2-dev.pbw
+  cp build/forecasround.pbw build/forecasround-dev.pbw
 fi

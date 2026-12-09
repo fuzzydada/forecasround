@@ -2,6 +2,8 @@
 
 set -euo pipefail
 
+source "$(dirname "$0")/lib/env.sh"
+
 profile="${1:-dev}"
 
 if [[ "$profile" != "release" && "$profile" != "dev" ]]; then
@@ -93,13 +95,6 @@ if (Object.keys(releaseNotifications).length > 0) {
 if (ver && Object.prototype.hasOwnProperty.call(releaseNotifications, ver)) {
   pkg.releaseNotification = Object.assign({ enabled: true }, releaseNotifications[ver]);
 }
-
-const telemetryEndpoint = typeof process.env.TELEMETRY_ENDPOINT === 'string' ? process.env.TELEMETRY_ENDPOINT.trim() : '';
-
-pkg.telemetry = {
-  enabled: telemetryEndpoint.length > 0,
-  endpoint: telemetryEndpoint,
-};
 
 fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
 "

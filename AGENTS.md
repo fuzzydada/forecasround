@@ -1,8 +1,8 @@
 ## Dev Iteration Flow
 
-After you've added a feature run `mise build` to verify it builds.
+After you've added a feature run `scripts/build.sh` to verify it builds.
 
-If you need runtime logs, `mise install-emulator --logs` runs it in an emulator and prints logs to the terminal. The process stays alive until the emulator is closed
+If you need runtime logs, `scripts/install-emulator.sh --logs` runs it in an emulator and prints logs to the terminal. The process stays alive until the emulator is closed
 
 ## Debugging
 
@@ -29,8 +29,4 @@ If you need runtime logs, `mise install-emulator --logs` runs it in an emulator 
 
 - For new JavaScript functions, add brief JSDoc (`@param`/`@returns`) annotations since this project does not use TypeScript.
 - Prefer `Boolean(value)` over `!!value` in new/edited code for readability.
-- When branching on `#ifdef PBL_PLATFORM_EMERY`, add a brief `emery:` comment explaining the Emery-specific behavior.
-
-## Supabase migrations
-
-Edit `supabase/schemas/` and follow the migration workflow in [CONTRIBUTING.md](CONTRIBUTING.md#schema-changes-and-migrations). Never write migration files manually.
+- This fork targets gabbro only: don't add `PBL_*` platform conditionals or code paths for other hardware.
