@@ -9,6 +9,8 @@
 
 The original ForecasWatch2 targets rectangular Pebbles. Its layout runs edge to edge, so on the round 260×260 screen of the Pebble Round 2 the corners cut off the status icons, the weekend columns of the calendar, the ends of the weather row and the graph's labels. ForecasRound rebuilds the layout for the round screen and supports **only** `gabbro`. For rectangular watches, use the [original](https://github.com/mattrossman/forecaswatch2).
 
+**[Get it on the Pebble app store](https://apps.repebble.com/e671b0e392ca49f6a896a1de)**
+
 ## Screenshot
 
 <img src="screenshot/gabbro/round-layout.png" width="260" alt="ForecasRound on the Pebble Round 2: step count above the time, Bluetooth and battery beside it, weather row and forecast graph across the middle, two-week calendar and month below">
@@ -60,9 +62,9 @@ Only the Pebble Round 2 (`gabbro`) is supported.
 
 ## Installation
 
-ForecasRound isn't in the Pebble appstore; the appstore listings for ForecasWatch2 are the original, rectangular version.
+Install ForecasRound from the [Pebble app store](https://apps.repebble.com/e671b0e392ca49f6a896a1de). The app store listings for ForecasWatch2 are the original, rectangular version.
 
-Sideload it with the modern Pebble app on [iOS](https://repebble.com/app) or [Android](https://repebble.com/app), which installs `.pbw` files directly. Download `forecasround.pbw` from the [releases](https://github.com/fuzzydada/forecasround/releases), or build it yourself.
+To sideload it instead, use the modern Pebble app on [iOS](https://repebble.com/app) or [Android](https://repebble.com/app), which installs `.pbw` files directly. Download `forecasround.pbw` from the [releases](https://github.com/fuzzydada/forecasround/releases), or build it yourself.
 
 ## Building
 
