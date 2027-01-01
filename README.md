@@ -23,7 +23,7 @@ The round screen is widest through the middle (about 240px between y=80 and y=18
 - **Status icons beside the time.** Bluetooth sits to the left of the time, with the quiet-time icon under it, and an upright battery sits to the right. The original put them in the top corners, which the round screen cuts off. The icons are redrawn larger so they stay legible.
 - **Steps above the time.** Today's step count fills the narrow arc above the time when health tracking is on.
 - **Weather row and graph through the wide middle.** The current temperature, city and next sunrise/sunset use a larger font, and the forecast graph spans the widest part of the screen with all its hour labels and hi/lo temperatures visible.
-- **Two-week calendar at the bottom.** The calendar shows two weeks instead of three, in columns narrow enough that the weekend dates stay on screen. The month and year sit on the bottom arc beneath it.
+- **Three-week calendar at the bottom.** The calendar shows three weeks, in columns narrow enough that the weekend dates stay on screen. The month and year sit on the bottom arc beneath it.
 
 Other changes in this fork:
 
@@ -36,7 +36,7 @@ Other changes in this fork:
 * Current time, with optional AM/PM
 * Battery indicator
 * Today's step count (when health tracking is on)
-* 2 week calendar
+* 3 week calendar
 * 24 hour weather forecast (updates every 30 minutes)
 * Bluetooth connection indicator
 * Vibrate on disconnect

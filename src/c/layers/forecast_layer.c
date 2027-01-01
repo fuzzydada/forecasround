@@ -11,7 +11,7 @@
 #define TEMP_LABEL_PAD 2
 #define TEMP_LABEL_H 20
 #define TEMP_LABEL_MEASURE_BOX_W 200
-#define TEMP_LABEL_MEASURE_BOX_H 40
+#define TEMP_LABEL_MEASURE_BOX_H 30
 #define BOTTOM_AXIS_H 10          // Height of the bottom axis (hour labels)
 #define MARGIN_TEMP_H 7           // Height of margins for the temperature plot
 // Reserve extra bottom space for larger hour labels and tick marks.

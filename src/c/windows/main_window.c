@@ -23,14 +23,14 @@
 #define WEATHER_H 20
 #define WEATHER_INSET_X 16
 #define FORECAST_Y 104
-#define FORECAST_H 78
+#define FORECAST_H 68
 // The hi/lo labels at the left sit level with the circle's widest part, so the graph can
 // start further left than it ends on the right, where the hour labels drop toward the edge.
 #define FORECAST_LEFT 5
 #define FORECAST_RIGHT_INSET 12
 // Two week rows plus the month label; 7 columns of 24px fit the ~165px chord near the bottom.
-#define CALENDAR_Y 190
-#define CALENDAR_H 68
+#define CALENDAR_Y 178
+#define CALENDAR_H 72
 #define CALENDAR_W 168
 
 static Window *s_main_window;
