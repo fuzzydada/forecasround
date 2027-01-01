@@ -4,9 +4,9 @@
 #include "c/services/watch_services.h"
 #include <time.h>
 
-#define NUM_WEEKS 2
+#define NUM_WEEKS 3
 #define DAYS_PER_WEEK 7
-#define WEEK_ROW_H 22
+#define WEEK_ROW_H 17
 #define CALENDAR_TEXT_SHIFT_Y 5
 #define CALENDAR_TEXT_SHIFT_X 1
 // Month label sits under the week rows; raise its text box to trim the font's top padding.
